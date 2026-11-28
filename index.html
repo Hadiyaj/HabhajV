@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang=”en”>
+<head>
+<meta charset=”UTF-8” />
+<meta name=”viewport” content=”width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no” />
+<title>Habhaj — Secure In-Chat Escrow &amp; USSD MVP</title>
+<style>
+:root{--navy:#0F294A;--nd:#091B33;--teal:#0D9488;--tl:#CCFBF1;--grn:#16A34A;--gbg:#DCFCE7;--amb:#D97706;--abg:#FEF3C7;--red:#DC2626;--bg:#EEF2F6;--cbg:#EFEAE2;--txt:#1E293B;--mut:#64748B;--brd:#CBD5E1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,”Segoe UI”,Roboto,Arial,sans-serif}
+Body{background:#0B192C;display:flex;justify-content:center;min-height:100vh;color:var(--txt)}
+.shell{width:100%;max-width:430px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.top{background:var(--navy);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;user-select:none}
+.brand{cursor:pointer}.brand h1{font-size:16px;font-weight:800}.brand p{font-size:11px;color:#CBD5E1}
+.ibtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--nd);padding:6px;gap:6px}
+.tab{border:none;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:600;background:rgba(255,255,255,.08);color:#CBD5E1;cursor:pointer}
+.tab.act{background:#fff;color:var(--navy)}
+.sub{background:#fff;padding:8px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.pills{display:flex;gap:4px}.pill{font-size:10.5px;padding:3px 8px;border-radius:99px;border:1px solid var(--brd);background:#F8FAFC;color:var(--mut);cursor:pointer;font-weight:600}
+.pill.act{background:var(--navy);color:#fff;border-color:var(--navy)}
+.abtn{font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid var(--brd);background:#F8FAFC;cursor:pointer}
+.abtn.on{background:var(--tl);border-color:var(--teal);color:#0F766E;font-weight:700}
+.ban{padding:9px 12px;font-size:11.5px;font-weight:600;display:flex;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.s0{background:#F8FAFC;color:var(--mut)}.s1{background:var(--abg);color:#92400E}.s2{background:#DBEAFE;color:#1E40AF}.s3{background:#FEF9C3;color:#854D0E}.s4{background:var(--gbg);color:#166534}
+.chat{flex:1;background:var(--cbg);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mv{align-self:flex-start;background:#fff;border-top-left-radius:2px}.mb{align-self:flex-end;background:#DCF8C6;border-top-right-radius:2px}
+.ms{align-self:center;background:rgba(15,41,74,.9);color:#fff;font-size:11px;padding:5px 12px;border-radius:99px;text-align:center}
+.mm{font-size:10px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}
+.card{background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:11px;margin-top:4px}
+.chdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E2E8F0;padding-bottom:6px;margin-bottom:8px}
+.bdg{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:#F3E8FF;color:#6B21A8}
+.amt{font-size:18px;font-weight:800;color:var(--navy);margin:4px 0}.det{font-size:11.5px;color:#334155;line-height:1.45}
+.btn{width:100%;padding:10px 12px;border:none;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:8px}
+.bp{background:var(--navy);color:#fff}.bt{background:var(--teal);color:#fff}.bg{background:var(--grn);color:#fff}.ba{background:var(--amb);color:#fff}.bo{background:#fff;color:var(--navy);border:1px solid var(--navy)}.bd{background:var(--red);color:#fff}.bsm{padding:7px 10px;font-size:11.5px;margin-top:6px}
+.scard{background:#fff;border:1.5px solid var(--teal);border-radius:12px;padding:12px;margin-top:6px}
+.scard h4{font-size:13px;color:var(--navy);margin-bottom:3px}.scard p{font-size:11px;color:var(--mut);margin-bottom:8px}
+.ql{font-size:11.5px;font-weight:700;margin:7px 0 4px;display:block}.orow{display:flex;gap:5px;flex-wrap:wrap}
+.op{padding:5px 9px;border-radius:7px;border:1px solid var(--brd);background:#F8FAFC;font-size:11px;font-weight:600;cursor:pointer}.op.pk{background:var(--navy);color:#fff;border-color:var(--navy)}
+.drw{background:#E2E8F0;border-top:1px solid var(--brd);padding:10px}.ktabs{display:flex;gap:5px;margin-bottom:8px}
+.kt{flex:1;padding:6px 4px;font-size:11px;font-weight:700;border-radius:7px;border:1px solid var(--brd);background:#fff;color:var(--navy);cursor:pointer}.kt.act{background:var(--navy);color:#fff}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.inp{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--brd);font-size:12px;background:#fff}
+.ussd{flex:1;background:#111827;color:#F9FAFB;padding:18px 14px;display:flex;flex-direction:column;justify-content:center}
+.ubox{background:#1F2937;border:1px solid #374151;border-radius:12px;padding:16px;font-family:monospace}
+.utit{color:#34D399;font-size:12px;font-weight:700;margin-bottom:8px}.utxt{font-size:13px;line-height:1.55;white-space:pre-line;margin-bottom:12px}
+.ukeys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}.ukey{background:#374151;color:#fff;border:1px solid #4B5563;border-radius:8px;padding:10px;font-size:14px;font-weight:700;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(9,27,51,.85);z-index:50;display:none;justify-content:center;align-items:center;padding:16px}.ov.show{display:flex}
+.mod{background:#fff;width:100%;max-width:390px;border-radius:14px;padding:16px;max-height:88vh;overflow-y:auto}
+.mod h3{font-size:15px;color:var(--navy);margin-bottom:6px}.mod p{font-size:12px;color:var(--mut);margin-bottom:10px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.sb{background:#F1F5F9;padding:8px;border-radius:8px;text-align:center}.sb strong{display:block;font-size:15px;color:var(--navy)}.sb span{font-size:10px;color:var(--mut)}
+.ll{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px;max-height:170px;overflow-y:auto;font-size:11px;margin-bottom:10px}.li{padding:5px 0;border-bottom:1px dashed var(--brd)}
+.hid{display:none!important}.lg .msg,.lg .det,.lg .inp{font-size:14.5px!important}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <div class="top">
+    <div class="brand" onclick="secretTap()"><h1>Habhaj</h1><p>by Hab Haj Ventures · Secure In-Chat Escrow</p></div>
+    <button class="ibtn" onclick="resetDemo()">↻ Reset</button>
+  </div>
+  <div class="tabs">
+    <button class="tab act" id="tV" onclick="setMode('vendor')">Seller View</button>
+    <button class="tab" id="tB" onclick="setMode('buyer')">Buyer View</button>
+    <button class="tab" id="tU" onclick="setMode('ussd')">USSD (*347#)</button>
+  </div>
+  <div class="sub" id="subBar">
+    <div class="pills">
+      <span class="pill act" onclick="setPlat(this,'WhatsApp')">WhatsApp</span>
+      <span class="pill" onclick="setPlat(this,'Instagram')">Instagram</span>
+      <span class="pill" onclick="setPlat(this,'TikTok')">TikTok</span>
+      <span class="pill" onclick="setPlat(this,'Facebook')">Facebook</span>
+    </div>
+    <div style="display:flex;gap:4px">
+      <button class="abtn" id="bV" onclick="togVoice()">🔊 Voice</button>
+      <button class="abtn" id="bT" onclick="togTxt()">👁 A+</button>
+    </div>
+  </div>
+  <div class="ban s0" id="ban"><span id="stTxt">Status: Ready — Create Safe Escrow Link</span><span id="refBdg" style="font-family:monospace">REF: --</span></div>
+  <div class="chat" id="chat">
+    <div class="ms" id="pNot">Habhaj In-Chat Escrow on WhatsApp · Session <span id="sTag"></span></div>
+    <div class="msg mv">Welcome! I'll generate a protected Habhaj escrow link right inside this chat so your money stays safely locked until delivery.<div class="mm"><span>Seller</span><span>10:15 AM</span></div></div>
+    <div id="dyn"></div>
+  </div>
+  <div class="drw" id="vDrw">
+    <div class="ktabs">
+      <button class="kt act" id="kE" onclick="kTab('escrow')">🔒 Escrow Link</button>
+      <button class="kt" id="kW" onclick="kTab('women')">👩🏽💼 MSME Safety</button>
+      <button class="kt" id="kF" onclick="kTab('fraud')">🚨 Alert Shield</button>
+    </div>
+    <div id="pE">
+      <div class="fg"><input class="inp" id="iSt" value="Amina's Fashion Hub" placeholder="Business Name" /><input class="inp" id="iIt" value="Aso-Oke &amp; Gele Set" placeholder="Item" /></div>
+      <div class="fg"><input class="inp" id="iAm" type="number" value="18500" placeholder="Amount (₦)" /><input class="inp" id="iBy" value="Customer" placeholder="Buyer Name" /></div>
+      <button class="btn bp" id="bCrt" onclick="mkLink()">🛡 Send Safe Escrow Link in Chat</button>
+      <button class="btn ba hid" id="bDel" onclick="mkDeliv()">📦 Mark Item Dispatched / Delivered</button>
+    </div>
+    <div id="pW" class="hid" style="background:#fff;padding:9px;border-radius:8px;font-size:11.5px;line-height:1.45">
+      <strong>Women-Owned MSME Protections:</strong><br/>• Hides personal bank details behind a store link.<br/>• Eliminates unsafe Cash-on-Delivery meetups.<br/>• 48-hour auto-release protects sellers after delivery.
+    </div>
+    <div id="pF" class="hid" style="background:#fff;padding:9px;border-radius:8px;font-size:11.5px">
+      <strong>Fake Transfer Alert Blocker:</strong> Verifies live Habhaj escrow locks before dispatch.
+      <button class="btn bd bsm" onclick="fakeAlert()">🚨 Test Fake Transfer Alert Block</button>
+    </div>
+  </div>
+  <div class="drw hid" id="bDrw">
+    <div style="background:#fff;padding:10px;border-radius:9px;font-size:12px">
+      <strong>Buyer Protection Panel</strong>
+      <p style="font-size:11px;color:var(--mut);margin-top:2px" id="bHint">Switch to Seller View to send a safe escrow link, or test USSD (*347#).</p>
+      <button class="btn bt hid" id="bPay" onclick="openCo()">🔒 Pay &amp; Lock Funds Safely</button>
+      <button class="btn bg hid" id="bCnf" onclick="confUnlock()">✅ Confirm Delivery &amp; Release Money</button>
+    </div>
+  </div>
+  <div class="ussd hid" id="uView">
+    <div class="ubox">
+      <div class="utit">HABHAJ USSD OFFLINE MODE · *347#</div>
+      <div class="utxt" id="uDisp"></div>
+      <div class="ukeys"><button class="ukey" onclick="runU('1')">1</button><button class="ukey" onclick="runU('2')">2</button><button class="ukey" onclick="runU('3')">3</button></div>
+      <button class="btn bo" style="margin-top:4px;background:transparent;color:#fff;border-color:#6B7280" onclick="rstU()">↻ Back to USSD Menu</button>
+    </div>
+  </div>
+</div>
+<div class="ov" id="coOv"><div class="mod">
+  <h3>🔒 Habhaj Protected Escrow</h3><p>Independent in-chat escrow · Funds held safely until delivery</p>
+  <div style="background:#F8FAFC;border:1px solid var(--brd);border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px">
+    <div><strong>Seller:</strong> <span id="cSt"></span> <span class="bdg">Bank Info Protected</span></div>
+    <div style="margin-top:4px"><strong>Item:</strong> <span id="cIt"></span></div>
+    <div style="margin-top:4px"><strong>Amount:</strong> <strong style="color:var(--navy);font-size:15px">₦<span id="cAm"></span></strong></div>
+  </div>
+  <button class="btn bt" onclick="lockFunds()">✅ Lock Funds in Escrow Now</button>
+  <button class="btn" style="background:#E2E8F0;color:#334155" onclick="cls('coOv')">Cancel</button>
+</div></div>
+
+<div class="ov" id="lkOv"><div class="mod" style="text-align:center">
+  <h3>🔐 Access Restricted by Founder</h3><p id="lkRsn">Demo is currently locked or requires an invite code.</p>
+  <input class="inp" id="invIn" placeholder="Enter Invite Code or Founder PIN" style="margin-bottom:8px;text-align:center" />
+  <button class="btn bp" onclick="unlk()">Unlock Access</button>
+</div></div>
+
+<div class="ov" id="adOv"><div class="mod">
+  <div id="adLog">
+    <h3>Founder Admin Verification</h3><p>Restricted to Hab Haj Ventures Founder. Enter PIN.</p>
+    <input class="inp" id="pinIn" type="password" maxlength="6" placeholder="PIN" style="text-align:center;font-size:16px;letter-spacing:4px" />
+    <button class="btn bp" onclick="chkPin()">Unlock Dashboard</button>
+    <button class="btn" style="background:#E2E8F0;color:#334155" onclick="cls('adOv')">Close</button>
+  </div>
+  <div id="adPan" class="hid">
+    <h3>🛡 Habhaj Founder Admin Dashboard</h3><p>Individual user logs, survey metrics &amp; access controls.</p>
+    <div class="sg">
+      <div class="sb"><strong id="sCnt">0</strong><span>Feedback Entries</span></div>
+      <div class="sb"><strong id="sScm">0%</strong><span>Faced Online Scams</span></div>
+      <div class="sb"><strong id="sUse">0%</strong><span>Would Use Habhaj</span></div>
+      <div class="sb"><strong id="sAct">0</strong><span>Total User Actions</span></div>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid var(--brd);border-radius:9px;padding:9px;margin-bottom:10px;font-size:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><strong>Lock Demo:</strong></span><button class="bsm bd" style="border:none;border-radius:6px;cursor:pointer" id="bLk" onclick="togLk()">Lock Now</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><strong>Invite Code Gate:</strong></span><button class="bsm" style="background:#E2E8F0;border:none;border-radius:6px;cursor:pointer" id="bIv" onclick="togIv()">OFF</button></div>
+      <div style="display:flex;gap:6px"><input class="inp" id="nInv" value="HABHAJ26" /><input class="inp" id="nPin" value="2026" /></div>
+      <button class="btn bo bsm" onclick="savSet()">Save PIN &amp; Invite Code</button>
+    </div>
+    <div class="ll" id="lLst">No actions recorded yet.</div>
+    <button class="btn bt bsm" onclick="mailLog()">📧 Email Report to habhajventures@gmail.com</button>
+    <button class="btn bp bsm" onclick="dlCsv()">📥 Download CSV Spreadsheet</button>
+    <button class="btn bsm" style="background:#E2E8F0;color:#334155" onclick="cls('adOv')">Close</button>
+  </div>
+</div></div>
+<script>
+Const sid=’USER-‘+Math.floor(1000+Math.random()*9000);document.getElementById(‘sTag’).innerText=sid;
+Let S={plat:’WhatsApp’,st:’none’,ref:’—‘,store:”Amina’s Fashion Hub”,item:”Aso-Oke & Gele Set”,amt:”18,500”,buyer:”Customer”,v:false,pin:’2026’,lk:false,iv:false,code:’HABHAJ26’,logs:[],surv:[],ds:{r:’Seller’,s:’Yes’,a:’Yes’}};
+Let tc=0,tt=null;function secretTap(){tc++;clearTimeout(tt);if(tc>=5){tc=0;document.getElementById(‘pinIn’).value=’’;document.getElementById(‘adLog’).classList.remove(‘hid’);document.getElementById(‘adPan’).classList.add(‘hid’);document.getElementById(‘adOv’).classList.add(‘show’);return}tt=setTimeout(()=>tc=0,1800)}
+Function log(act,a,d=’’){S.logs.unshift({sid,ts:new Date().toLocaleString(‘en-NG’,{hour12:true}),p:S.plat,act,a,d});stats()}
+Function stats(){document.getElementById(‘sAct’).innerText=S.logs.length;let n=S.surv.length;document.getElementById(‘sCnt’).innerText=n;if(n){document.getElementById(‘sScm’).innerText=Math.round(S.surv.filter(x=>x.s===’Yes’).length/n*100)+’%’;document.getElementById(‘sUse’).innerText=Math.round(S.surv.filter(x=>x.a===’Yes’).length/n*100)+’%’}}
+Function say(t){if(!S.v||!(‘speechSynthesis’ in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u)}
+Function togVoice(){S.v=!S.v;document.getElementById(‘bV’).classList.toggle(‘on’,S.v);if(S.v)say(“TalkBack voice guidance enabled.”)}
+Function togTxt(){document.getElementById(‘shell’).classList.toggle(‘lg’);document.getElementById(‘bT’).classList.toggle(‘on’)}
+Function setPlat(e,p){document.querySelectorAll(‘.pill’).forEach(x=>x.classList.remove(‘act’));e.classList.add(‘act’);S.plat=p;document.getElementById(‘pNot’).innerText=`Habhaj In-Chat Escrow on ${p} · Session ${sid}`;log(‘User’,’Platform’,p)}
+Function setMode(m){[‘tV’,’tB’,’tU’].forEach(i=>document.getElementById(i).classList.remove(‘act’));[‘vDrw’,’bDrw’,’uView’].forEach(i=>document.getElementById(i).classList.add(‘hid’));document.getElementById(‘chat’).classList.remove(‘hid’);document.getElementById(‘subBar’).classList.remove(‘hid’);if(m===’vendor’){document.getElementById(‘tV’).classList.add(‘act’);document.getElementById(‘vDrw’).classList.remove(‘hid’)}else if(m===’buyer’){document.getElementById(‘tB’).classList.add(‘act’);document.getElementById(‘bDrw’).classList.remove(‘hid’)}else{document.getElementById(‘tU’).classList.add(‘act’);document.getElementById(‘chat’).classList.add(‘hid’);document.getElementById(‘subBar’).classList.add(‘hid’);document.getElementById(‘uView’).classList.remove(‘hid’);rstU()}sync()}
+Function kTab(t){[‘kE’,’kW’,’kF’].forEach(i=>document.getElementById(i).classList.remove(‘act’));[‘pE’,’pW’,’pF’].forEach(i=>document.getElementById(i).classList.add(‘hid’));if(t===’escrow’){document.getElementById(‘kE’).classList.add(‘act’);document.getElementById(‘pE’).classList.remove(‘hid’)}else if(t===’women’){document.getElementById(‘kW’).classList.add(‘act’);document.getElementById(‘pW’).classList.remove(‘hid’)}else{document.getElementById(‘kF’).classList.add(‘act’);document.getElementById(‘pF’).classList.remove(‘hid’)}}
+Function mkLink(){S.store=document.getElementById(‘iSt’).value.trim()||”Amina’s Fashion Hub”;S.item=document.getElementById(‘iIt’).value.trim()||”Order”;S.amt=(Number(document.getElementById(‘iAm’).value)||18500).toLocaleString(‘en-NG’);S.buyer=document.getElementById(‘iBy’).value.trim()||”Customer”;S.ref=’HHV-‘+Math.floor(1000+Math.random()*9000);S.st=’link’;document.getElementById(‘dyn’).innerHTML=`<div class=”msg mv”><div class=”card”><div class=”chdr”><strong style=”font-size:12px;color:var(--navy)”>🔒 Habhaj Escrow Link</strong><span class=”bdg”>Bank Info Protected</span></div><div class=”det”><strong>Seller:</strong> ${S.store}<br/><strong>Item:</strong> ${S.item}<br/><strong>Ref:</strong> <code>${S.ref}</code></div><div class=”amt”>₦${S.amt}</div><button class=”btn bt bsm” id=”cBtn” onclick=”cClk()”>🔒 Pay &amp; Lock Funds Safely</button></div><div class=”mm”><span>${S.store}</span><span>Just now</span></div></div>`;log(‘Seller’,’Created Link’,`${S.store} ₦${S.amt} ${S.ref}`);say(`Escrow link created for ${S.amt} naira.`);sync()}
+Function cClk(){if(S.st===’link’)openCo();else if(S.st===’locked’||S.st===’delivered’)confUnlock()}
+Function openCo(){document.getElementById(‘cSt’).innerText=S.store;document.getElementById(‘cIt’).innerText=S.item;document.getElementById(‘cAm’).innerText=S.amt;document.getElementById(‘coOv’).classList.add(‘show’)}
+Function lockFunds(){cls(‘coOv’);S.st=’locked’;document.getElementById(‘dyn’).innerHTML+=`<div class=”msg mb”>✅ Locked <strong>₦${S.amt}</strong> in Habhaj escrow (<code>${S.ref}</code>). Please dispatch!<div class=”mm”><span>${S.buyer}</span><span>Just now</span></div></div><div class=”ms”>🔒 Funds Locked Safely · Seller can dispatch order</div>`;log(‘Buyer’,’Locked Funds’,`₦${S.amt} ${S.ref}`);say(“Funds locked in escrow.”);sync()}
+Function mkDeliv(){if(S.st!==’locked’)return;S.st=’delivered’;document.getElementById(‘dyn’).innerHTML+=`<div class=”msg mv”>📦 Order delivered! Please confirm receipt so Habhaj unlocks payment.<div class=”mm”><span>${S.store}</span><span>Just now</span></div></div><div class=”ms”>📦 Marked Delivered · 48h Auto-Release Active</div>`;log(‘Seller’,’Marked Delivered’,S.ref);say(“Order marked delivered.”);sync()}
+Function pk(g,e,v){e.parentElement.querySelectorAll(‘.op’).forEach(b=>b.classList.remove(‘pk’));e.classList.add(‘pk’);S.ds[g]=v}
+Function confUnlock(){if(S.st!==’locked’&&S.st!==’delivered’)return;S.st=’unlocked’;document.getElementById(‘dyn’).innerHTML+=`<div class=”msg mb”>✅ Item received! Releasing <strong>₦${S.amt}</strong> now.<div class=”mm”><span>${S.buyer}</span><span>Just now</span></div></div><div class=”ms” style=”background:#166534”>🔓 BOTH SIDES CONFIRMED: ₦${S.amt} Unlocked &amp; Settled to ${S.store}</div><div class=”scard” id=”sCard”><h4>Quick Feedback for Habhaj</h4><p>Help us improve safe online payments in Nigeria (15 seconds).</p><span class=”ql”>1. Name or Business Name (optional):</span><input class=”inp” id=”sBiz” placeholder=”e.g. Amina’s Fashion Hub” /><span class=”ql”>2. Are you a Seller or Buyer?</span><div class=”orow”><button class=”op pk” onclick=”pk(‘r’,this,’Seller’)”>Seller</button><button class=”op” onclick=”pk(‘r’,this,’Buyer’)”>Buyer</button><button class=”op” onclick=”pk(‘r’,this,’Both’)”>Both</button></div><span class=”ql”>3. Faced a fake alert or non-delivery scam before?</span><div class=”orow”><button class=”op pk” onclick=”pk(‘s’,this,’Yes’)”>Yes</button><button class=”op” onclick=”pk(‘s’,this,’No’)”>No</button></div><span class=”ql”>4. Would you use Habhaj for your transactions?</span><div class=”orow”><button class=”op pk” onclick=”pk(‘a’,this,’Yes’)”>Yes</button><button class=”op” onclick=”pk(‘a’,this,’Maybe’)”>Maybe</button><button class=”op” onclick=”pk(‘a’,this,’No’)”>No</button></div><button class=”btn bt bsm” onclick=”subS()”>Send Feedback</button></div>`;log(‘Both Sides’,’Payment Unlocked’,`₦${S.amt} ${S.ref}`);say(“Delivery confirmed. Payment unlocked and settled.”);sync()}
+Function subS(){let b=document.getElementById(‘sBiz’).value.trim()||sid;S.surv.push({sid,b,…S.ds});log(`Survey (${b})`,`Role=${S.ds.r} Scam=${S.ds.s} Use=${S.ds.a}`,sid);document.getElementById(‘sCard’).innerHTML=`<div style=”font-size:12px;color:#0F766E;font-weight:700”>✓ Thank you, ${b}! Feedback saved for Hab Haj Ventures.</div>`}
+Function fakeAlert(){document.getElementById(‘dyn’).innerHTML+=`<div class=”ms” style=”background:#DC2626”>🚨 FAKE ALERT BLOCKED: Unverified transfer screenshot rejected.</div>`;log(‘Security’,’Blocked Fake Alert’,S.plat);say(“Fake transfer alert blocked.”)}
+Function sync(){let bn=document.getElementById(‘ban’),tx=document.getElementById(‘stTxt’),cb=document.getElementById(‘cBtn’);document.getElementById(‘refBdg’).innerText=’REF: ‘+S.ref;bn.className=’ban’;[‘bDel’,’bPay’,’bCnf’].forEach(i=>document.getElementById(i).classList.add(‘hid’));if(S.st===’none’){bn.classList.add(‘s0’);tx.innerText=’Status: Ready — Create Safe Escrow Link’;document.getElementById(‘bHint’).innerText=’Switch to Seller View to send a safe escrow link, or test USSD (*347#).’}else if(S.st===’link’){bn.classList.add(‘s1’);tx.innerText=’Status: Link Sent — Awaiting Buyer Lock’;document.getElementById(‘bPay’).classList.remove(‘hid’);document.getElementById(‘bHint’).innerText=`Escrow link from ${S.store} for ₦${S.amt}. Tap below to lock funds.`}else if(S.st===’locked’){bn.classList.add(‘s2’);tx.innerText=`Status: ₦${S.amt} Locked in Escrow`;document.getElementById(‘bDel’).classList.remove(‘hid’);document.getElementById(‘bCnf’).classList.remove(‘hid’);document.getElementById(‘bHint’).innerText=’Funds safely locked! Seller can mark delivered, or Buyer can confirm delivery.’;if(cb){cb.innerText=’✅ Confirm Delivery & Release Money’;cb.className=’btn bg bsm’}}else if(S.st===’delivered’){bn.classList.add(‘s3’);tx.innerText=’Status: Delivered — Confirm to Unlock’;document.getElementById(‘bCnf’).classList.remove(‘hid’);document.getElementById(‘bHint’).innerText=’Seller marked delivered! Tap below to confirm receipt and unlock money.’;if(cb){cb.innerText=’✅ Confirm Delivery & Release Money’;cb.className=’btn bg bsm’}}else if(S.st===’unlocked’){bn.classList.add(‘s4’);tx.innerText=`Status: Unlocked & Settled (₦${S.amt})`;document.getElementById(‘bHint’).innerText=’Complete! Money unlocked on both Seller and Buyer sides.’;if(cb){cb.innerText=’✓ Settled & Unlocked’;cb.className=’btn bo bsm’}}let c=document.getElementById(‘chat’);c.scrollTop=c.scrollHeight}
+Function rstU(){document.getElementById(‘uDisp’).innerText=`Welcome to Habhaj Escrow USSD\n(Zero Internet Data Required)\n\n1. Check Escrow Status (${S.ref})\n2. Confirm Delivery & Unlock Funds\n3. Hold / Report Dispute\n\nTap 1, 2, or 3 below:`}
+
+Function runU(v){let o=document.getElementById(‘uDisp’);if(v===’1’){o.innerText=ESCROW (${S.ref}):\nSeller: ${S.store}\nAmount: NGN ${S.amt}\nState: ${S.st.toUpperCase()};log(‘USSD’,’Checked Status’,S.ref)}else if(v===’2’){if(S.st===’locked’||S.st===’delivered’){confUnlock();o.innerText=SUCCESS!\nDelivery confirmed for ${S.ref}.\nNGN ${S.amt} unlocked to ${S.store}.}else o.innerText=’No locked escrow active right now.’}else{o.innerText=DISPUTE HOLD:\nFunds for ${S.ref} frozen 48h for review.;log(‘USSD’,’Dispute Hold’,S.ref)}}
+Function resetDemo(){S.st=’none’;S.ref=’—‘;document.getElementById(‘dyn’).innerHTML=’’;sync()}
+Function chkPin(){if(document.getElementById(‘pinIn’).value===S.pin){document.getElementById(‘adLog’).classList.add(‘hid’);document.getElementById(‘adPan’).classList.remove(‘hid’);stats();document.getElementById(‘lLst’).innerHTML=S.logs.length?S.logs.map(l=><div class=”li”><strong>[${l.sid} · ${l.ts}]</strong> (${l.p}) <b>${l.act}:</b> ${l.a} ${l.d}</div>).join(‘’):’No actions recorded yet.’}else alert(‘Incorrect PIN.’)}
+Function togLk(){S.lk=!S.lk;document.getElementById(‘bLk’).innerText=S.lk?’Locked (Tap to Open)’:’Lock Now’;gate()}
+Function togIv(){S.iv=!S.iv;document.getElementById(‘bIv’).innerText=S.iv?’ON’:’OFF’;gate()}
+Function savSet(){let c=document.getElementById(‘nInv’).value.trim(),p=document.getElementById(‘nPin’).value.trim();if©S.code=c;if(p.length>=4)S.pin=p;alert(‘Saved!’)}
+Function gate(){let o=document.getElementById(‘lkOv’);if(S.lk||S.iv){document.getElementById(‘lkRsn’).innerText=S.lk?’Demo locked by Founder.’:’Invite code required.’;o.classList.add(‘show’)}else o.classList.remove(‘show’)}
+Function unlk(){let v=document.getElementById(‘invIn’).value.trim();if(v===S.pin||(!S.lk&&v.toUpperCase()===S.code.toUpperCase())){S.lk=false;S.iv=false;cls(‘lkOv’);document.getElementById(‘invIn’).value=’’}else alert(‘Invalid code/PIN.’)}
+Function mailLog(){let b=[Actions: ${S.logs.length} | Feedback: ${S.surv.length},’---‘,…S.logs.map(l=>[${l.sid}|${l.ts}](${l.p}) ${l.act}: ${l.a} ${l.d})].join(‘%0D%0A’);location.href=mailto:habhajventures@://gmail.com{b}}
+Function dlCsv(){let r=[[‘Session’,’Time’,’Platform’,’Actor’,’Action’,’Details’],…S.logs.map(l=>[l.sid,l.ts,l.p,l.act,l.a,l.d])];let a=document.createElement(‘a’);a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(y=>”${String(y).replace(/”/g,’””’)}”).join(‘,’)).join(‘\n’)],{type:’text/csv’}));a.download=’Habhaj_Logs.csv’;a.click()}
+Function cls(i){document.getElementById(i).classList.remove(‘show’)}
+
+
